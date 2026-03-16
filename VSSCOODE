@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PetroScope Ghana</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050a0f;--bgp:#080f18;--bgc:#0c1622;--bgc2:#0f1d2e;
+  --br:#1a3a5c;--brg:#1e6fa8;
+  --cy:#00d4ff;--am:#ffaa00;--rd:#ff3333;--gn:#00ff88;--or:#ff6600;
+  --t1:#e8f4ff;--t2:#7aadcc;--tm:#3a6a8a;
+  --hh:54px;--bnh:60px;--sth:36px;
+  --fd:'Exo 2',sans-serif;--fu:'Rajdhani',sans-serif;--fm:'Share Tech Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{color:var(--t1);font-family:var(--fu);display:flex;flex-direction:column}
+
+/* ── HEADER ─────────────────────────────────────────────────── */
+.hdr{
+  height:var(--hh);background:linear-gradient(90deg,#020912,#050f1e 50%,#020912);
+  border-bottom:1px solid var(--br);display:flex;align-items:center;
+  justify-content:space-between;padding:0 14px;flex-shrink:0;position:relative;z-index:200
+}
+.hdr::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cy),var(--am),var(--cy),transparent);opacity:.5}
+.logo{display:flex;align-items:center;gap:9px}
+.lhex{width:30px;height:30px;background:linear-gradient(135deg,#ff6600,#ffaa00);
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;
+  animation:hexG 3s ease-in-out infinite}
+@keyframes hexG{0%,100%{filter:drop-shadow(0 0 4px rgba(255,170,0,.8))}50%{filter:drop-shadow(0 0 14px rgba(255,170,0,1))}}
+.ln{font-family:var(--fd);font-weight:800;font-size:16px;letter-spacing:1.5px;
+  background:linear-gradient(90deg,var(--am),var(--cy));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ls{font-size:8px;color:var(--tm);letter-spacing:2px;text-transform:uppercase;font-family:var(--fm)}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.live-pill{display:flex;align-items:center;gap:4px;background:rgba(255,51,51,.1);
+  border:1px solid rgba(255,51,51,.4);padding:3px 8px;border-radius:10px;
+  font-family:var(--fm);font-size:9px;color:var(--rd);letter-spacing:2px}
+.ldot{width:5px;height:5px;background:var(--rd);border-radius:50%;animation:lp 1s ease-in-out infinite}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.2}}
+.icon-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--br);border-radius:6px;background:var(--bgc);
+  font-size:14px;cursor:pointer;position:relative;transition:all .2s;flex-shrink:0}
+.icon-btn:active{background:rgba(0,212,255,.1)}
+.badge{position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:var(--rd);
+  border-radius:50%;font-size:8px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--fm);border:1px solid var(--bg)}
+
+/* ── STATUS BAR ─────────────────────────────────────────────── */
+.stbar{
+  height:var(--sth);background:var(--bgp);border-bottom:1px solid var(--br);
+  display:flex;align-items:center;padding:0 14px;gap:0;overflow:hidden;flex-shrink:0
+}
+.sb-item{display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--fm);
+  color:var(--tm);white-space:nowrap;padding-right:14px;border-right:1px solid rgba(26,58,92,.5);margin-right:14px}
+.sb-item:last-child{border-right:none;margin-right:0}
+.sb-val{font-weight:600}
+.sb-val.am{color:var(--am)}.sb-val.gn{color:var(--gn)}.sb-val.cy{color:var(--cy)}
+
+/* ── CONTENT AREA ───────────────────────────────────────────── */
+.content{
+  flex:1;overflow:hidden;position:relative;min-height:0
+}
+/* Each section is a full-screen panel */
+.section{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  overflow:hidden;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s;
+  will-change:transform;
+}
+.section.active{transform:translateX(0);opacity:1;pointer-events:auto}
+.section.left{transform:translateX(-100%);opacity:0;pointer-events:none}
+.section.right{transform:translateX(100%);opacity:0;pointer-events:none}
+
+/* ── BOTTOM NAV ─────────────────────────────────────────────── */
+.bnav{
+  height:var(--bnh);background:var(--bgp);border-top:1px solid var(--br);
+  display:flex;align-items:center;justify-content:space-around;flex-shrink:0;
+  position:relative;z-index:200
+}
+.bnav::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--cy),transparent);opacity:.3}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  cursor:pointer;padding:8px 4px;transition:all .2s;position:relative
+}
+.nav-item .ni{font-size:20px;transition:transform .2s}
+.nav-item .nl{font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  font-family:var(--fm);color:var(--tm);transition:color .2s}
+.nav-item.on .nl{color:var(--cy)}
+.nav-item.on .ni{transform:scale(1.15)}
+.nav-item.on::after{content:'';position:absolute;top:0;left:25%;right:25%;height:2px;
+  background:var(--cy);border-radius:0 0 2px 2px;box-shadow:0 0 8px var(--cy)}
+.nav-item .nb2{position:absolute;top:4px;right:calc(50% - 18px);width:14px;height:14px;
+  background:var(--rd);border-radius:50%;font-size:8px;display:flex;align-items:center;
+  justify-content:center;font-family:var(--fm);border:1px solid var(--bg)}
+
+/* ── SECTION HEADERS ────────────────────────────────────────── */
+.sec-hdr{
+  padding:12px 14px 10px;border-bottom:1px solid var(--br);flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between
+}
+.sec-title{font-family:var(--fd);font-size:16px;font-weight:700;
+  background:linear-gradient(90deg,var(--t1),var(--t2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sec-sub{font-size:9px;color:var(--tm);font-family:var(--fm);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.sec-badge{font-size:9px;padding:3px 9px;border-radius:10px;font-family:var(--fm);letter-spacing:1px}
+.sec-badge.ok{background:rgba(0,255,136,.1);color:var(--gn);border:1px solid rgba(0,255,136,.3)}
+.sec-badge.warn{background:rgba(255,170,0,.1);color:var(--am);border:1px solid rgba(255,170,0,.3)}
+.sec-badge.crit{background:rgba(255,51,51,.1);color:var(--rd);border:1px solid rgba(255,51,51,.3)}
+.sec-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sec-scroll::-webkit-scrollbar{width:3px}
+.sec-scroll::-webkit-scrollbar-thumb{background:var(--br);border-radius:2px}
+
+/* ── KPI CARDS (Overview) ───────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.kpi-card{background:var(--bgc);border:1px solid var(--br);border-radius:8px;
+  padding:14px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-card.cy2::before{background:var(--cy)}
+.kpi-card.gn2::before{background:var(--gn)}
+.kpi-card.rd2::before{background:var(--rd)}
+.kpi-card.am2::before{background:var(--am)}
+.kpi-ico{font-size:24px;margin-bottom:8px}
+.kpi-lbl{font-size:9px;color:var(--tm);letter-spacing:2px;text-transform:uppercase;font-family:var(--fm)}
+.kpi-val{font-family:var(--fm);font-size:26px;font-weight:bold;margin:4px 0 2px}
+.kpi-val.cy{color:var(--cy)}.kpi-val.gn{color:var(--gn)}.kpi-val.am{color:var(--am)}.kpi-val.rd{color:var(--rd)}
+.kpi-sub{font-size:9px;color:var(--tm)}
+
+/* Alert ticker on overview */
+.tk-bar{background:var(--bgc);border:1px solid var(--br);border-radius:8px;
+  margin:0 14px 14px;padding:8px 12px;display:flex;align-items:center;gap:10px;overflow:hidden}
+.tk-lbl{font-size:8px;letter-spacing:2px;color:var(--rd);font-family:var(--fm);white-space:nowrap;
+  display:flex;align-items:center;gap:4px;border-right:1px solid var(--br);padding-right:10px;flex-shrink:0}
+.tk-scroll{flex:1;overflow:hidden}
+.tk-cnt{display:flex;gap:30px;white-space:nowrap;animation:tkm 40s linear infinite;font-family:var(--fm);font-size:10px}
+@keyframes tkm{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tk-i{display:flex;align-items:center;gap:5px}
+
+/* ── MAP SECTION ────────────────────────────────────────────── */
+.map-wrap{position:relative;flex:1;background:#030c17;overflow:hidden;min-height:0}
+#mapCanvas{display:block}
+.map-overlay{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:5px;z-index:10}
+.map-ctrl{width:34px;height:34px;background:rgba(4,9,16,.92);border:1px solid var(--br);
+  border-radius:6px;color:var(--t2);cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-size:13px;transition:all .2s;backdrop-filter:blur(6px)}
+.map-ctrl.on{background:rgba(0,212,255,.12);border-color:var(--cy);color:var(--cy)}
+.map-legend-toggle{position:absolute;top:8px;left:8px;z-index:10;
+  background:rgba(4,9,16,.92);border:1px solid var(--br);border-radius:6px;
+  padding:4px 10px;font-size:10px;color:var(--t2);cursor:pointer;font-family:var(--fm);
+  display:flex;align-items:center;gap:5px;backdrop-filter:blur(6px)}
+.map-legend{position:absolute;top:38px;left:8px;z-index:10;
+  background:rgba(4,9,16,.95);border:1px solid var(--br);border-radius:6px;
+  padding:10px 12px;backdrop-filter:blur(6px);display:none}
+.map-legend.show{display:block}
+.mlt{font-size:8px;color:var(--tm);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}
+.mli{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--t2);margin-bottom:4px}
+.mll{width:18px;height:3px;border-radius:2px;flex-shrink:0}
+.mld{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.map-tip{position:absolute;background:rgba(8,15,24,.97);border:1px solid var(--brg);
+  padding:8px 12px;border-radius:6px;pointer-events:none;z-index:20;display:none;min-width:150px}
+.mtit{font-family:var(--fu);font-weight:700;font-size:12px;color:var(--cy);margin-bottom:5px}
+.mrow{display:flex;justify-content:space-between;gap:12px;font-family:var(--fm);font-size:9px;color:var(--t2);margin-bottom:2px}
+.mrow span:last-child{color:var(--t1)}
+.map-tkr{position:absolute;bottom:0;left:0;right:0;background:rgba(4,9,16,.96);
+  border-top:1px solid var(--br);padding:5px 12px;display:flex;align-items:center;gap:8px;overflow:hidden;height:28px}
+.mtkl{font-size:8px;letter-spacing:2px;color:var(--rd);font-family:var(--fm);
+  white-space:nowrap;border-right:1px solid var(--br);padding-right:8px;flex-shrink:0;
+  display:flex;align-items:center;gap:4px}
+
+/* ── SENSORS SECTION ────────────────────────────────────────── */
+.sensor-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--br);flex-shrink:0}
+.sc{background:var(--bgp);padding:12px 8px;text-align:center;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.sc.ok::before{background:var(--gn)}
+.sc.wn::before{background:var(--am);animation:wp 1s ease-in-out infinite}
+.sc.ct::before{background:var(--rd);animation:cp .5s ease-in-out infinite}
+@keyframes wp{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes cp{0%,100%{opacity:1}50%{opacity:0}}
+.si{font-size:18px;margin-bottom:4px}
+.sll{font-size:8px;color:var(--tm);letter-spacing:1px;text-transform:uppercase}
+.sv{font-family:var(--fm);font-size:16px;font-weight:bold;margin:3px 0}
+.sv.ok{color:var(--gn)}.sv.wn{color:var(--am)}.sv.ct{color:var(--rd)}
+.su{font-size:8px;color:var(--tm)}
+/* Charts in sensors */
+.chart-card{background:var(--bgc);border:1px solid var(--br);border-radius:8px;margin:12px 14px 0;overflow:hidden}
+.chart-card:last-child{margin-bottom:14px}
+.cc-hdr{padding:9px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(26,58,92,.4)}
+.cc-title{font-size:10px;color:var(--t2);letter-spacing:1px;text-transform:uppercase;font-family:var(--fm)}
+.cc-val{font-family:var(--fm);font-size:12px;color:var(--cy)}
+.cc-body{padding:8px 10px;height:80px}
+
+/* ── SECURITY / INCIDENTS ───────────────────────────────────── */
+.inc-item{padding:14px;border-bottom:1px solid rgba(26,58,92,.4);display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.inc-item:active{background:rgba(0,212,255,.03)}
+.inc-sev{width:4px;border-radius:2px;flex-shrink:0;align-self:stretch;min-height:44px}
+.inc-body{flex:1;min-width:0}
+.inc-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.inc-loc{font-size:10px;color:var(--tm);font-family:var(--fm);margin-bottom:5px}
+.inc-badge{font-size:8px;padding:2px 7px;border-radius:4px;font-family:var(--fm);
+  letter-spacing:1px;text-transform:uppercase;display:inline-block}
+.ba{background:rgba(255,51,51,.12);color:var(--rd);border:1px solid rgba(255,51,51,.3)}
+.bv{background:rgba(255,170,0,.12);color:var(--am);border:1px solid rgba(255,170,0,.3)}
+.br2{background:rgba(0,255,136,.1);color:var(--gn);border:1px solid rgba(0,255,136,.2)}
+.inc-time{font-size:9px;color:var(--tm);font-family:var(--fm);white-space:nowrap;flex-shrink:0}
+.report-fab{position:absolute;bottom:16px;right:16px;width:52px;height:52px;
+  background:rgba(255,51,51,.18);border:1px solid var(--rd);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;
+  box-shadow:0 4px 20px rgba(255,51,51,.35);z-index:50;transition:transform .2s}
+.report-fab:active{transform:scale(.93)}
+
+/* ── ASSETS SECTION ─────────────────────────────────────────── */
+.asset-item{padding:13px 14px;border-bottom:1px solid rgba(26,58,92,.4);
+  display:flex;align-items:center;gap:11px;cursor:pointer}
+.asset-item:active{background:rgba(0,212,255,.04)}
+.adot{width:9px;height:9px;border-radius:50%;flex-shrink:0;animation:dp 1.8s ease-in-out infinite}
+@keyframes dp{0%,100%{opacity:1}50%{opacity:.25}}
+.adot.g{background:var(--gn);box-shadow:0 0 6px var(--gn)}
+.adot.a{background:var(--am);box-shadow:0 0 6px var(--am)}
+.adot.r{background:var(--rd);box-shadow:0 0 6px var(--rd)}
+.a-info{flex:1;min-width:0}
+.a-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-meta{font-size:10px;color:var(--tm);font-family:var(--fm);margin-top:2px}
+.a-st{font-size:9px;padding:3px 8px;border-radius:4px;font-family:var(--fm);letter-spacing:1px;text-transform:uppercase;flex-shrink:0}
+.a-st.ok{background:rgba(0,255,136,.1);color:var(--gn);border:1px solid rgba(0,255,136,.3)}
+.a-st.wn{background:rgba(255,170,0,.1);color:var(--am);border:1px solid rgba(255,170,0,.3)}
+.a-st.ct{background:rgba(255,51,51,.1);color:var(--rd);border:1px solid rgba(255,51,51,.3)}
+.asset-type-row{padding:10px 14px 6px;display:flex;gap:8px;flex-shrink:0}
+.atype-btn{flex:1;padding:7px;background:var(--bgc);border:1px solid var(--br);
+  border-radius:6px;font-family:var(--fm);font-size:10px;color:var(--tm);cursor:pointer;text-align:center;transition:all .2s}
+.atype-btn.on{border-color:var(--cy);color:var(--cy);background:rgba(0,212,255,.06)}
+
+/* ── AUTH OVERLAY ───────────────────────────────────────────── */
+.auth-ov{position:fixed;inset:0;background:rgba(2,5,10,.98);z-index:9999;
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-p{width:100%;max-width:400px;background:var(--bgc);border:1px solid var(--brg);
+  border-radius:12px;padding:28px 24px;position:relative;overflow:hidden}
+.auth-p::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cy),var(--am),var(--cy),transparent)}
+.auth-logo{text-align:center;margin-bottom:24px}
+.aln{font-family:var(--fd);font-weight:800;font-size:22px;letter-spacing:2px;
+  background:linear-gradient(90deg,var(--am),var(--cy));-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:block}
+.at{font-size:9px;color:var(--tm);letter-spacing:3px;text-transform:uppercase;text-align:center;margin-bottom:4px;font-family:var(--fm)}
+.asb{font-size:10px;color:var(--tm);text-align:center;margin-bottom:22px;font-family:var(--fm)}
+.afl{margin-bottom:13px}
+.alab{font-size:9px;color:var(--tm);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;display:block;font-family:var(--fm)}
+.ainp{width:100%;background:var(--bg);border:1px solid var(--br);color:var(--t1);padding:11px 12px;
+  font-family:var(--fm);font-size:13px;border-radius:6px;outline:none;transition:border-color .2s}
+.ainp:focus{border-color:var(--cy)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.rb{padding:10px;background:var(--bg);border:1px solid var(--br);color:var(--tm);
+  font-family:var(--fu);font-size:12px;cursor:pointer;border-radius:6px;transition:all .2s;text-align:center}
+.rb.sel{border-color:var(--cy);color:var(--cy);background:rgba(0,212,255,.07)}
+.abt{width:100%;padding:13px;background:linear-gradient(90deg,rgba(0,212,255,.15),rgba(0,212,255,.08));
+  border:1px solid var(--cy);color:var(--cy);font-family:var(--fd);font-size:14px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;cursor:pointer;border-radius:8px;transition:all .2s}
+.abt:active{background:rgba(0,212,255,.22)}
+.amf{font-size:9px;color:var(--tm);text-align:center;margin-top:10px;font-family:var(--fm)}
+
+/* ── REPORT MODAL ───────────────────────────────────────────── */
+.rmod{position:fixed;inset:0;background:rgba(2,5,10,.88);z-index:7000;
+  display:none;align-items:flex-end;justify-content:center;padding:0}
+.rmod.open{display:flex}
+.rp2{width:100%;max-width:500px;background:var(--bgc);border:1px solid var(--brg);
+  border-radius:12px 12px 0 0;padding:20px;position:relative;
+  animation:slideUp .35s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.rp2::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--rd),var(--am))}
+.drag-handle{width:40px;height:4px;background:var(--br);border-radius:2px;margin:0 auto 16px}
+.rtit{font-family:var(--fd);font-size:18px;font-weight:700;color:var(--am);margin-bottom:3px}
+.rsub{font-size:10px;color:var(--tm);font-family:var(--fm);margin-bottom:16px}
+.rty{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.rtb{padding:10px 6px;background:var(--bg);border:1px solid var(--br);color:var(--tm);
+  font-family:var(--fu);font-size:10px;cursor:pointer;border-radius:8px;text-align:center;
+  transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.rtb:active,.rtb.sel{border-color:var(--rd);color:var(--rd);background:rgba(255,51,51,.07)}
+.rti{font-size:20px}
+.rta{width:100%;background:var(--bg);border:1px solid var(--br);color:var(--t1);padding:10px;
+  font-family:var(--fm);font-size:11px;border-radius:6px;resize:none;height:70px;margin-bottom:14px;outline:none}
+.rta:focus{border-color:var(--am)}
+.rac{display:flex;gap:8px}
+.rsb{flex:1;padding:12px;background:rgba(255,51,51,.15);border:1px solid var(--rd);color:var(--rd);
+  font-family:var(--fd);font-size:13px;font-weight:700;letter-spacing:2px;cursor:pointer;border-radius:8px}
+.rcn{padding:12px 18px;background:transparent;border:1px solid var(--br);color:var(--tm);
+  font-family:var(--fu);font-size:13px;cursor:pointer;border-radius:8px}
+
+/* ── NOTIFICATIONS ──────────────────────────────────────────── */
+.nb{position:fixed;top:calc(var(--hh) + var(--sth) + 8px);right:10px;
+  z-index:8000;display:flex;flex-direction:column;align-items:flex-end;gap:7px;pointer-events:none}
+.nf{background:var(--bgc2);border-radius:8px;padding:10px 12px;pointer-events:auto;
+  animation:ni .35s ease forwards;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;
+  max-width:320px;min-width:0;overflow:hidden}
+.nf.cr{border:1px solid rgba(255,51,51,.5);border-left:3px solid var(--rd);box-shadow:0 4px 16px rgba(255,51,51,.2)}
+.nf.wn{border:1px solid rgba(255,170,0,.4);border-left:3px solid var(--am)}
+.nf.in{border:1px solid rgba(0,212,255,.3);border-left:3px solid var(--cy)}
+@keyframes ni{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.nic2{font-size:16px;margin-top:1px}
+.ntit{font-size:12px;font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{font-size:10px;color:var(--tm);font-family:var(--fm);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.ncl{color:var(--tm);cursor:pointer;font-size:14px;padding:2px}
+.ncl:active{color:var(--t1)}
+
+/* ── SCANLINE ───────────────────────────────────────────────── */
+.sl{position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.02) 2px,rgba(0,0,0,.02) 4px);pointer-events:none;z-index:10000;opacity:.4}
+</style>
+</head>
+<body>
+<div class="sl"></div>
+
+<!-- ── AUTH ───────────────────────────────────────────────────── -->
+<div class="auth-ov" id="authOv">
+  <div class="auth-p">
+    <div class="auth-logo">
+      <span class="aln">PetroScope Ghana</span>
+      <div style="font-size:8px;color:var(--tm);letter-spacing:3px;font-family:var(--fm);margin-top:3px">PIPELINE INTELLIGENCE PLATFORM</div>
+    </div>
+    <div class="at">Secure Access Portal</div>
+    <div class="asb">🔐 Multi-Factor Authentication Required</div>
+    <div class="afl"><label class="alab">Personnel ID</label><input class="ainp" id="auid" type="text" value="GH-OPS-001" placeholder="e.g. GH-OPS-001"></div>
+    <div class="afl"><label class="alab">Password</label><input class="ainp" type="password" value="••••••••"></div>
+    <div style="margin-bottom:14px">
+      <label class="alab">Access Role</label>
+      <div class="roles">
+        <button class="rb sel" onclick="sRole(this,'Operator')">🎛️ Operator</button>
+        <button class="rb" onclick="sRole(this,'Supervisor')">👁 Supervisor</button>
+        <button class="rb" onclick="sRole(this,'Security')">🛡️ Security</button>
+        <button class="rb" onclick="sRole(this,'Executive')">📊 Executive</button>
+      </div>
+    </div>
+    <button class="abt" onclick="doLogin()">AUTHENTICATE &amp; ENTER</button>
+    <div class="amf">MFA code sent to registered device • Session expires in 8H</div>
+  </div>
+</div>
+
+<!-- ── REPORT MODAL ────────────────────────────────────────────── -->
+<div class="rmod" id="rm">
+  <div class="rp2">
+    <div class="drag-handle"></div>
+    <div class="rtit">⚠ Incident Report</div>
+    <div class="rsub">GPS auto-captured • Response team alerted immediately</div>
+    <div class="rty">
+      <button class="rtb sel" onclick="sRT(this)"><span class="rti">💧</span>Leak</button>
+      <button class="rtb" onclick="sRT(this)"><span class="rti">🔓</span>Tapping</button>
+      <button class="rtb" onclick="sRT(this)"><span class="rti">🚨</span>Security</button>
+      <button class="rtb" onclick="sRT(this)"><span class="rti">🔥</span>Fire</button>
+      <button class="rtb" onclick="sRT(this)"><span class="rti">📉</span>Pressure</button>
+      <button class="rtb" onclick="sRT(this)"><span class="rti">🚗</span>Deviation</button>
+    </div>
+    <textarea class="rta" id="rD" placeholder="Describe location, severity, personnel..."></textarea>
+    <div class="rac">
+      <button class="rsb" onclick="subRep()">SUBMIT &amp; ESCALATE</button>
+      <button class="rcn" onclick="closeRep()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── NOTIFICATIONS ──────────────────────────────────────────── -->
+<div class="nb" id="nb"></div>
+
+<!-- ── HEADER ─────────────────────────────────────────────────── -->
+<div class="hdr">
+  <div class="logo">
+    <div class="lhex">⬡</div>
+    <div><div class="ln">PetroScope Ghana</div><div class="ls">Pipeline Intelligence</div></div>
+  </div>
+  <div class="hdr-right">
+    <div class="live-pill"><div class="ldot"></div>LIVE</div>
+    <div class="icon-btn" onclick="clearB()" title="Alerts">🔔<div class="badge" id="bc">3</div></div>
+    <div class="icon-btn" onclick="doLogout()" title="Sign Out" style="font-size:12px;color:var(--tm)">⏻</div>
+  </div>
+</div>
+
+<!-- ── STATUS BAR ─────────────────────────────────────────────── -->
+<div class="stbar">
+  <div class="sb-item">🛢 <span class="sb-val am">$<span id="bO">88.42</span></span></div>
+  <div class="sb-item">🌊 <span class="sb-val am">$<span id="bB">90.17</span></span></div>
+  <div class="sb-item">Accra <span class="sb-val am" id="wA">29°C</span></div>
+  <div class="sb-item">Takoradi <span class="sb-val gn" id="wT">27°C</span></div>
+  <div class="sb-item" style="border-right:none;margin-right:0">Tema <span class="sb-val am" id="wE">30°C</span></div>
+</div>
+
+<!-- ── CONTENT ─────────────────────────────────────────────────── -->
+<div class="content">
+
+  <!-- SECTION 1: OVERVIEW -->
+  <div class="section active" id="sec-overview">
+    <div class="sec-hdr">
+      <div><div class="sec-title">Overview</div><div class="sec-sub">Live System Status</div></div>
+      <span class="sec-badge ok" id="sys-badge">NOMINAL</span>
+    </div>
+    <div class="sec-scroll">
+      <div class="kpi-grid">
+        <div class="kpi-card cy2"><div class="kpi-ico">🚛</div><div class="kpi-lbl">Active Assets</div><div class="kpi-val cy" id="kvA">8</div><div class="kpi-sub">Vehicles &amp; Vessels</div></div>
+        <div class="kpi-card gn2"><div class="kpi-ico">📈</div><div class="kpi-lbl">Flow Efficiency</div><div class="kpi-val gn" id="kvF">94.2%</div><div class="kpi-sub">Pipeline average</div></div>
+        <div class="kpi-card rd2"><div class="kpi-ico">🚨</div><div class="kpi-lbl">Active Alerts</div><div class="kpi-val rd" id="kvAl">3</div><div class="kpi-sub">Requires attention</div></div>
+        <div class="kpi-card am2"><div class="kpi-ico">💧</div><div class="kpi-lbl">Flow Rate</div><div class="kpi-val am" id="kvR">12.4k</div><div class="kpi-sub">bbl/hr current</div></div>
+      </div>
+      <!-- Alert Ticker -->
+      <div class="tk-bar">
+        <div class="tk-lbl"><div class="ldot"></div>LIVE</div>
+        <div class="tk-scroll"><div class="tk-cnt" id="tkc"></div></div>
+      </div>
+      <!-- UTC clock card -->
+      <div style="margin:0 14px 14px">
+        <div style="background:var(--bgc);border:1px solid var(--br);border-radius:8px;padding:14px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:9px;color:var(--tm);letter-spacing:2px;text-transform:uppercase;font-family:var(--fm);margin-bottom:4px">System Time</div>
+            <div style="font-family:var(--fm);font-size:20px;color:var(--cy)" id="clk">--:--:-- UTC</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:9px;color:var(--tm);font-family:var(--fm);margin-bottom:4px">Last Sync</div>
+            <div style="font-size:12px;color:var(--gn);font-family:var(--fm)" id="sy">0s ago</div>
+          </div>
+        </div>
+      </div>
+      <!-- Quick access pills -->
+      <div style="padding:0 14px 16px;display:flex;gap:8px;flex-wrap:wrap">
+        <div onclick="goTo('map')" style="flex:1;background:var(--bgc);border:1px solid var(--br);border-radius:8px;padding:12px;text-align:center;cursor:pointer;min-width:80px">
+          <div style="font-size:22px;margin-bottom:4px">🗺️</div>
+          <div style="font-size:10px;color:var(--t2);font-family:var(--fm)">Live Map</div>
+        </div>
+        <div onclick="goTo('sensors')" style="flex:1;background:var(--bgc);border:1px solid var(--br);border-radius:8px;padding:12px;text-align:center;cursor:pointer;min-width:80px">
+          <div style="font-size:22px;margin-bottom:4px">📡</div>
+          <div style="font-size:10px;color:var(--t2);font-family:var(--fm)">Sensors</div>
+        </div>
+        <div onclick="goTo('security')" style="flex:1;background:var(--bgc);border:1px solid var(--br);border-radius:8px;padding:12px;text-align:center;cursor:pointer;min-width:80px">
+          <div style="font-size:22px;margin-bottom:4px">🛡️</div>
+          <div style="font-size:10px;color:var(--t2);font-family:var(--fm)">Security</div>
+        </div>
+        <div onclick="goTo('assets')" style="flex:1;background:var(--bgc);border:1px solid var(--br);border-radius:8px;padding:12px;text-align:center;cursor:pointer;min-width:80px">
+          <div style="font-size:22px;margin-bottom:4px">🚛</div>
+          <div style="font-size:10px;color:var(--t2);font-family:var(--fm)">Assets</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: MAP -->
+  <div class="section right" id="sec-map">
+    <div class="sec-hdr" style="padding:10px 14px">
+      <div><div class="sec-title">Live Map</div><div class="sec-sub">Ghana Pipeline Network</div></div>
+      <span class="sec-badge ok">TRACKING</span>
+    </div>
+    <div class="map-wrap" id="mapWrap">
+      <canvas id="mapCanvas"></canvas>
+      <div class="map-legend-toggle" id="legToggle" onclick="togLeg()">⬡ Legend</div>
+      <div class="map-legend" id="mapLeg">
+        <div class="mlt">Map Legend</div>
+        <div class="mli"><div class="mll" style="background:var(--gn)"></div>Active Pipeline</div>
+        <div class="mli"><div class="mll" style="background:var(--am)"></div>Warning Route</div>
+        <div class="mli"><div class="mll" style="background:var(--rd)"></div>Risk Corridor</div>
+        <div class="mli"><div class="mld" style="background:var(--cy)"></div>Tanker Truck</div>
+        <div class="mli"><div class="mld" style="background:var(--am)"></div>Vessel / Ship</div>
+        <div class="mli"><div class="mld" style="background:var(--rd)"></div>Alert / Incident</div>
+      </div>
+      <div class="map-overlay">
+        <div class="map-ctrl on" id="bP" onclick="tgL('P',this)" title="Pipelines">〰</div>
+        <div class="map-ctrl on" id="bV" onclick="tgL('V',this)" title="Vehicles">🚛</div>
+        <div class="map-ctrl on" id="bR" onclick="tgL('R',this)" title="Risks">⚠</div>
+        <div class="map-ctrl on" id="bG" onclick="tgL('G',this)" title="Fences">⬡</div>
+        <div class="map-ctrl" id="bW" onclick="tgL('W',this)" title="Weather">🌧</div>
+      </div>
+      <div class="map-tip" id="mTip"></div>
+      <div class="map-tkr">
+        <div class="mtkl"><div class="ldot"></div>ALERTS</div>
+        <div class="tk-scroll"><div class="tk-cnt" id="tkc2"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: SENSORS / PIPELINE HEALTH -->
+  <div class="section right" id="sec-sensors">
+    <div class="sec-hdr">
+      <div><div class="sec-title">Pipeline Health</div><div class="sec-sub">IoT Sensors — Segment 3</div></div>
+      <span class="sec-badge warn" id="sensor-badge">1 WARNING</span>
+    </div>
+    <div class="sec-scroll">
+      <div class="sensor-grid">
+        <div class="sc ok"><div class="si">⚡</div><div class="sll">Pressure</div><div class="sv ok" id="sP">48.3</div><div class="su">bar</div></div>
+        <div class="sc wn"><div class="si">🌡</div><div class="sll">Temp</div><div class="sv wn" id="sT">72.1</div><div class="su">°C</div></div>
+        <div class="sc ok"><div class="si">💧</div><div class="sll">Flow</div><div class="sv ok" id="sF">12,440</div><div class="su">bbl/hr</div></div>
+        <div class="sc ok"><div class="si">🔋</div><div class="sll">Valve</div><div class="sv ok" id="sV">OPEN</div><div class="su">nominal</div></div>
+        <div class="sc ok"><div class="si">💨</div><div class="sll">Gas</div><div class="sv ok" id="sG">0.02</div><div class="su">% LEL</div></div>
+        <div class="sc ok"><div class="si">📡</div><div class="sll">Signal</div><div class="sv ok" id="sSig">98%</div><div class="su">uptime</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="cc-hdr"><span class="cc-title">Flow Efficiency (24hr)</span><span class="cc-val" id="cvF">94.2%</span></div>
+        <div class="cc-body"><canvas id="cF"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="cc-hdr"><span class="cc-title">Pressure — Live (30 pts)</span><span class="cc-val" id="cvP">48.3 bar</span></div>
+        <div class="cc-body"><canvas id="cP"></canvas></div>
+      </div>
+      <!-- Segment status list -->
+      <div style="padding:12px 14px 0">
+        <div style="font-size:9px;color:var(--tm);letter-spacing:2px;text-transform:uppercase;font-family:var(--fm);margin-bottom:8px">Pipeline Segments</div>
+      </div>
+      <div id="segList"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: SECURITY / INCIDENTS -->
+  <div class="section right" id="sec-security">
+    <div class="sec-hdr">
+      <div><div class="sec-title">Security</div><div class="sec-sub">Active Incidents &amp; Alerts</div></div>
+      <span class="sec-badge crit" id="inc-badge">3 OPEN</span>
+    </div>
+    <div class="sec-scroll" style="padding-bottom:80px">
+      <div id="incList"></div>
+    </div>
+    <div class="report-fab" onclick="openRep()">🚨</div>
+  </div>
+
+  <!-- SECTION 5: ASSETS -->
+  <div class="section right" id="sec-assets">
+    <div class="sec-hdr">
+      <div><div class="sec-title">Assets</div><div class="sec-sub">Vehicles &amp; Vessels</div></div>
+      <span class="sec-badge ok" id="asset-badge">8 ACTIVE</span>
+    </div>
+    <div class="asset-type-row">
+      <div class="atype-btn on" onclick="filterA('all',this)">All (8)</div>
+      <div class="atype-btn" onclick="filterA('tanker',this)">Tankers</div>
+      <div class="atype-btn" onclick="filterA('vessel',this)">Vessels</div>
+    </div>
+    <div class="sec-scroll" id="aList"></div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- ── BOTTOM NAV ──────────────────────────────────────────────── -->
+<div class="bnav">
+  <div class="nav-item on" id="nav-overview" onclick="goTo('overview')">
+    <span class="ni">🏠</span><span class="nl">Overview</span>
+  </div>
+  <div class="nav-item" id="nav-map" onclick="goTo('map')">
+    <span class="ni">🗺️</span><span class="nl">Map</span>
+  </div>
+  <div class="nav-item" id="nav-sensors" onclick="goTo('sensors')">
+    <span class="ni">📡</span><span class="nl">Sensors</span>
+  </div>
+  <div class="nav-item" id="nav-security" onclick="goTo('security')">
+    <span class="ni">🛡️</span><span class="nl">Security</span>
+    <div class="nb2" id="sec-badge-nav">3</div>
+  </div>
+  <div class="nav-item" id="nav-assets" onclick="goTo('assets')">
+    <span class="ni">🚛</span><span class="nl">Assets</span>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   PETROSCOPE GHANA — Mobile-first section navigator
+   ================================================================ */
+var role='Operator', bellN=3, syncS=0;
+var layers={P:true,V:true,R:true,G:true,W:false};
+var fD=[],pD=[];
+var canvas,ctx,mapW,mapH,frame=0;
+var currentSec='overview';
+var assetFilter='all';
+
+// ── Geo helpers ─────────────────────────────────────────────────
+var GEO={lat0:4.3,lat1:11.3,lng0:-3.5,lng1:1.4};
+function px(lat,lng){
+  return[(lng-GEO.lng0)/(GEO.lng1-GEO.lng0)*mapW,(1-(lat-GEO.lat0)/(GEO.lat1-GEO.lat0))*mapH];
+}
+
+// ── Data ────────────────────────────────────────────────────────
+var LAND=[
+  [4.75,-0.10],[4.82,-0.55],[4.88,-1.10],[4.90,-1.75],[4.87,-2.20],[5.05,-2.60],
+  [5.35,-2.68],[5.70,-2.52],[5.90,-1.60],[5.98,-0.60],[6.03,0.18],[6.10,0.75],[5.95,1.12],
+  [5.55,1.18],[5.10,1.05],[4.78,0.68],[4.60,0.18],[4.62,-0.18],
+  [5.00,0.20],[5.50,0.35],[6.00,0.20],[6.50,-0.15],[7.00,-0.35],[7.50,-0.62],
+  [8.00,-0.52],[8.50,-0.32],[9.00,0.08],[9.50,0.28],[10.00,0.48],[10.50,0.38],
+  [11.00,0.08],[11.12,-0.55],[11.10,-1.05],[10.80,-1.55],[10.50,-2.05],
+  [10.00,-2.52],[9.50,-2.82],[9.00,-3.02],[8.50,-3.12],[8.00,-3.02],[7.50,-2.82],
+  [7.00,-2.62],[6.50,-2.52],[6.00,-2.52],[5.50,-2.68],[4.75,-0.10]
+];
+var PIPES=[
+  {id:'P-001',name:'Jubilee–Takoradi Offshore',pts:[[4.65,-1.95],[4.80,-2.12],[5.00,-2.22],[5.20,-2.16],[5.30,-2.00]],col:'#00ff88',st:'ok',dash:false},
+  {id:'P-002',name:'TEN Field–Shore Terminal',pts:[[4.70,-2.55],[4.85,-2.40],[5.00,-2.25],[5.15,-2.10]],col:'#00ff88',st:'ok',dash:false},
+  {id:'P-003',name:'Tema–Accra Distribution',pts:[[5.62,-0.02],[5.58,-0.20],[5.55,-0.38],[5.52,-0.56]],col:'#ffaa00',st:'warn',dash:true},
+  {id:'P-004',name:'Takoradi–Kumasi Inland',pts:[[4.89,-1.75],[5.05,-1.40],[5.20,-1.10],[5.35,-0.90],[5.55,-0.65],[5.75,-0.50],[6.00,-0.25],[6.22,-0.01]],col:'#00ff88',st:'ok',dash:false},
+  {id:'P-005',name:'Saltpond–Cape Coast Spur',pts:[[5.18,-1.06],[5.10,-1.18],[5.08,-1.26]],col:'#ff3333',st:'crit',dash:true},
+];
+var RISKS=[
+  {lat:5.18,lng:-1.06,r:0.13,col:'#ff3333',lbl:'High Theft — Saltpond'},
+  {lat:5.52,lng:-0.55,r:0.10,col:'#ffaa00',lbl:'Flood Risk Zone'},
+  {lat:4.90,lng:-2.12,r:0.17,col:'#ff6600',lbl:'Offshore Storm Risk'},
+];
+var GEOS=[
+  {lat:4.89,lng:-1.75,r:0.07,lbl:'Takoradi Terminal'},
+  {lat:5.62,lng:-0.02,r:0.06,lbl:'Tema Port'},
+  {lat:6.22,lng:-0.01,r:0.05,lbl:'Kumasi Depot'},
+];
+var VH=[
+  {id:'TK-001',type:'tanker',name:'GT Tanker Alpha',lat:5.35,lng:-0.90,spd:62,cargo:'Crude Oil',fuel:78,st:'ok',dl:.0009,dg:.0011},
+  {id:'TK-002',type:'tanker',name:'GT Tanker Bravo',lat:5.20,lng:-1.10,spd:58,cargo:'Refined',fuel:91,st:'ok',dl:.0010,dg:.0008},
+  {id:'TK-003',type:'tanker',name:'GT Tanker Charlie',lat:5.55,lng:-0.65,spd:3,cargo:'Crude Oil',fuel:45,st:'warn',dl:.0001,dg:.0001},
+  {id:'VS-001',type:'vessel',name:'MV Jubilee Star',lat:4.80,lng:-2.12,spd:8.4,cargo:'LPG',fuel:85,st:'ok',dl:.0004,dg:.0005},
+  {id:'VS-002',type:'vessel',name:'MV TEN Carrier',lat:4.70,lng:-2.40,spd:6.2,cargo:'Crude Oil',fuel:70,st:'ok',dl:.0005,dg:.0006},
+  {id:'VS-003',type:'vessel',name:'MV Saltpond Explorer',lat:5.10,lng:-1.18,spd:4.1,cargo:'Crude Oil',fuel:55,st:'crit',dl:-.0002,dg:.0003,alert:true},
+  {id:'TK-004',type:'tanker',name:'Security Unit 1',lat:5.62,lng:-0.02,spd:44,cargo:'Security',fuel:88,st:'ok',dl:-.0004,dg:-.0002},
+  {id:'TK-005',type:'tanker',name:'GT Tanker Delta',lat:6.05,lng:-0.18,spd:71,cargo:'Diesel',fuel:60,st:'ok',dl:-.0006,dg:.0003},
+];
+var INCS=[
+  {id:'INC-047',sev:'crit',title:'Unauthorized Access Detected',loc:'Pipeline P-005, Saltpond',time:'14 min ago',st:'active',ic:'🔓'},
+  {id:'INC-046',sev:'warn',title:'Pressure Drop — Segment 3',loc:'TEN-Takoradi KP 42.3',time:'31 min ago',st:'inv',ic:'📉'},
+  {id:'INC-045',sev:'info',title:'Route Deviation — TK-003',loc:'A1 Highway, Cape Coast',time:'1h 12m ago',st:'inv',ic:'🗺️'},
+  {id:'INC-044',sev:'info',title:'AIS Signal Lost',loc:'MV Saltpond Explorer',time:'2h 04m ago',st:'res',ic:'📡'},
+  {id:'INC-043',sev:'warn',title:'High Temperature Alert',loc:'Offshore Platform T-7',time:'3h 18m ago',st:'res',ic:'🌡'},
+];
+var TICKS=[
+  {t:'INC-047 ACTIVE: Unauthorized access — Pipeline P-005 Saltpond Sector',c:'#ff3333'},
+  {t:'PRESSURE ANOMALY: Seg 3 pressure dropped 12% — monitoring',c:'#ffaa00'},
+  {t:'TK-003 STOPPED: GT Tanker Charlie stationary >45min',c:'#ffaa00'},
+  {t:'VS-003 ALERT: MV Saltpond Explorer entered risk corridor',c:'#ff3333'},
+  {t:'WEATHER: Storm Warning Western Region — 3 vessels on advisory',c:'#ffaa00'},
+  {t:'TK-001 ON ROUTE: GT Tanker Alpha — ETA Tema Port 02:40 UTC',c:'#00d4ff'},
+  {t:'SENSOR OK: All 142 IoT sensors nominal',c:'#00ff88'},
+  {t:'AIS: MV Jubilee Star — 4.80N 2.12W — 8.4kn heading 047',c:'#00d4ff'},
+];
+
+// ── Auth ────────────────────────────────────────────────────────
+function sRole(b,r){
+  document.querySelectorAll('.rb').forEach(function(x){x.classList.remove('sel')});
+  b.classList.add('sel');role=r;
+}
+function doLogin(){
+  var o=document.getElementById('authOv');
+  var uid=document.getElementById('auid').value||'GH-OPS-001';
+  o.style.transition='opacity .4s';o.style.opacity='0';
+  setTimeout(function(){
+    o.style.display='none';
+    initApp();
+    setTimeout(function(){notif('in','🔐','Authenticated','Welcome '+uid+' — Role: '+role)},600);
+    setTimeout(function(){notif('cr','🚨','Critical Alert','INC-047: Unauthorized access on P-005')},2400);
+    setTimeout(function(){notif('wn','⚠','Pressure Anomaly','Seg 3 pressure -12% — auto-monitoring')},4200);
+  },420);
+}
+function doLogout(){
+  var o=document.getElementById('authOv');
+  o.style.opacity='0';o.style.display='flex';o.style.transition='none';
+  document.getElementById('auid').value='';
+  document.querySelectorAll('.rb').forEach(function(b){b.classList.remove('sel')});
+  document.querySelector('.rb').classList.add('sel');
+  role='Operator';
+  setTimeout(function(){o.style.transition='opacity .4s';o.style.opacity='1'},20);
+  document.getElementById('nb').innerHTML='';
+  bellN=0;document.getElementById('bc').textContent='0';
+}
+
+// ── Navigation ──────────────────────────────────────────────────
+var SECTIONS=['overview','map','sensors','security','assets'];
+function goTo(name){
+  var prev=currentSec;
+  if(prev===name)return;
+  var pi=SECTIONS.indexOf(prev), ni=SECTIONS.indexOf(name);
+  var dir=ni>pi?'right':'left';
+  // Outgoing
+  var outEl=document.getElementById('sec-'+prev);
+  outEl.classList.remove('active');
+  outEl.classList.add(dir==='right'?'left':'right');
+  // Incoming
+  var inEl=document.getElementById('sec-'+name);
+  inEl.classList.remove('left','right');
+  inEl.classList.add('active');
+  currentSec=name;
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(function(b){b.classList.remove('on')});
+  document.getElementById('nav-'+name).classList.add('on');
+  // Resize map canvas if switching to map
+  if(name==='map'){setTimeout(resizeMap,50)}
+}
+
+// ── Init ─────────────────────────────────────────────────────────
+function initApp(){
+  buildTicker();renderIncs();renderAssets();renderSegments();
+  initCharts();initMap();startClock();startLive();
+}
+
+// ── Clock ────────────────────────────────────────────────────────
+function startClock(){
+  setInterval(function(){
+    var n=new Date();
+    var h=('0'+n.getUTCHours()).slice(-2),m=('0'+n.getUTCMinutes()).slice(-2),s=('0'+n.getUTCSeconds()).slice(-2);
+    document.getElementById('clk').textContent=h+':'+m+':'+s+' UTC';
+    syncS++;document.getElementById('sy').textContent=(syncS%12)+'s ago';
+  },1000);
+}
+
+// ── Ticker ───────────────────────────────────────────────────────
+function buildTicker(){
+  var items=TICKS.concat(TICKS);
+  var html=items.map(function(t){
+    return '<div class="tk-i"><div style="width:5px;height:5px;border-radius:50%;background:'+t.c+';flex-shrink:0"></div><span style="color:'+t.c+'">'+t.t+'</span></div>';
+  }).join('');
+  document.getElementById('tkc').innerHTML=html;
+  document.getElementById('tkc2').innerHTML=html;
+}
+
+// ── MAP ──────────────────────────────────────────────────────────
+function initMap(){
+  canvas=document.getElementById('mapCanvas');
+  ctx=canvas.getContext('2d');
+  resizeMap();
+  window.addEventListener('resize',resizeMap);
+  canvas.addEventListener('mousemove',onHover);
+  canvas.addEventListener('touchstart',onTouch,{passive:true});
+  canvas.addEventListener('mouseleave',function(){document.getElementById('mTip').style.display='none'});
+  drawMap();
+}
+function resizeMap(){
+  var wrap=document.getElementById('mapWrap');
+  canvas.width=wrap.clientWidth;
+  canvas.height=wrap.clientHeight-28;
+  mapW=canvas.width;mapH=canvas.height;
+}
+function drawMap(){
+  frame++;
+  if(!ctx||!mapW||!mapH){requestAnimationFrame(drawMap);return}
+  ctx.clearRect(0,0,mapW,mapH);
+  // Ocean
+  ctx.fillStyle='#040d1a';ctx.fillRect(0,0,mapW,mapH);
+  // Grid
+  ctx.strokeStyle='rgba(26,58,92,0.18)';ctx.lineWidth=0.5;
+  for(var i=0;i<mapW;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,mapH);ctx.stroke()}
+  for(var i=0;i<mapH;i+=50){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(mapW,i);ctx.stroke()}
+  // Land
+  ctx.beginPath();
+  LAND.forEach(function(p,i){var c=px(p[0],p[1]);i===0?ctx.moveTo(c[0],c[1]):ctx.lineTo(c[0],c[1])});
+  ctx.closePath();ctx.fillStyle='#0a1e2f';ctx.fill();
+  ctx.strokeStyle='rgba(30,111,168,0.3)';ctx.lineWidth=1;ctx.setLineDash([]);ctx.stroke();
+  // Label
+  var cn=px(7.9,-1.0);ctx.fillStyle='rgba(122,173,204,0.2)';
+  ctx.font='bold '+(mapW>400?16:12)+'px Exo 2,sans-serif';ctx.textAlign='center';ctx.fillText('GHANA',cn[0],cn[1]);
+  var sl=px(4.55,-0.5);ctx.fillStyle='rgba(0,212,255,0.18)';ctx.font='8px Share Tech Mono,monospace';ctx.fillText('GULF OF GUINEA',sl[0],sl[1]);
+  // Risk zones
+  if(layers.R){
+    RISKS.forEach(function(r){
+      var c=px(r.lat,r.lng),rp=(r.r/(GEO.lat1-GEO.lat0))*mapH;
+      var g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],rp);
+      g.addColorStop(0,r.col+'30');g.addColorStop(1,r.col+'00');
+      ctx.beginPath();ctx.arc(c[0],c[1],rp,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      ctx.strokeStyle=r.col+'40';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+    });
+  }
+  // Geofences
+  if(layers.G){
+    GEOS.forEach(function(g){
+      var c=px(g.lat,g.lng),rp=(g.r/(GEO.lat1-GEO.lat0))*mapH;
+      ctx.beginPath();ctx.arc(c[0],c[1],rp,0,Math.PI*2);
+      ctx.strokeStyle='rgba(0,212,255,0.4)';ctx.lineWidth=1;ctx.setLineDash([7,5]);ctx.stroke();
+      ctx.fillStyle='rgba(0,212,255,0.035)';ctx.fill();ctx.setLineDash([]);
+      if(mapW>300){
+        ctx.fillStyle='rgba(0,212,255,0.5)';ctx.font='8px Share Tech Mono,monospace';ctx.textAlign='center';
+        ctx.fillText(g.lbl,c[0],c[1]-rp-4);
+      }
+    });
+  }
+  // Pipelines
+  if(layers.P){
+    PIPES.forEach(function(p){
+      ctx.beginPath();
+      p.pts.forEach(function(pt,i){var c=px(pt[0],pt[1]);i===0?ctx.moveTo(c[0],c[1]):ctx.lineTo(c[0],c[1])});
+      ctx.setLineDash(p.dash?[7,4]:[]);
+      ctx.strokeStyle=p.col;ctx.lineWidth=p.st==='crit'?3:2.5;
+      ctx.shadowColor=p.col;ctx.shadowBlur=6;ctx.stroke();ctx.shadowBlur=0;ctx.setLineDash([]);
+      if(mapW>300){
+        var mid=Math.floor(p.pts.length/2);var mc2=px(p.pts[mid][0],p.pts[mid][1]);
+        ctx.fillStyle=p.col+'bb';ctx.font='7px Share Tech Mono,monospace';ctx.textAlign='center';
+        ctx.fillText(p.id,mc2[0],mc2[1]-7);
+      }
+    });
+  }
+  // Weather
+  if(layers.W){
+    var wx=mapW*0.28,wy=mapH*0.22;
+    var wg=ctx.createRadialGradient(wx,wy,0,wx,wy,70);
+    wg.addColorStop(0,'rgba(0,130,255,0.16)');wg.addColorStop(1,'rgba(0,130,255,0)');
+    ctx.beginPath();ctx.arc(wx,wy,70,0,Math.PI*2);ctx.fillStyle=wg;ctx.fill();
+    ctx.fillStyle='rgba(100,180,255,0.7)';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText('🌧 STORM',wx,wy-36);
+  }
+  // Vehicles
+  if(layers.V){
+    VH.forEach(function(v){
+      var c=px(v.lat,v.lng);
+      var col=v.st==='crit'?'#ff3333':v.type==='vessel'?'#ffaa00':'#00d4ff';
+      var blink=v.alert&&(frame%28<14);
+      var pr=8+(frame%28)*0.35;
+      ctx.beginPath();ctx.arc(c[0],c[1],pr,0,Math.PI*2);
+      ctx.strokeStyle=col+(blink?'88':'25');ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.arc(c[0],c[1],7,0,Math.PI*2);
+      ctx.fillStyle='rgba(5,10,15,0.9)';ctx.fill();
+      ctx.strokeStyle=col;ctx.lineWidth=blink?2.5:1.8;
+      ctx.shadowColor=col;ctx.shadowBlur=blink?12:5;ctx.stroke();ctx.shadowBlur=0;
+      ctx.font='8px sans-serif';ctx.textAlign='center';
+      ctx.fillText(v.type==='vessel'?'⛵':'▲',c[0],c[1]+3);
+      if(mapW>350){
+        ctx.fillStyle=col+'aa';ctx.font='7px Share Tech Mono,monospace';
+        ctx.fillText(v.id,c[0],c[1]+16);
+      }
+    });
+  }
+  requestAnimationFrame(drawMap);
+}
+function onHover(e){
+  var rect=canvas.getBoundingClientRect();
+  var mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  showTip(mx,my);
+}
+function onTouch(e){
+  if(!e.touches[0])return;
+  var rect=canvas.getBoundingClientRect();
+  var mx=e.touches[0].clientX-rect.left,my=e.touches[0].clientY-rect.top;
+  showTip(mx,my);
+  setTimeout(function(){document.getElementById('mTip').style.display='none'},3000);
+}
+function showTip(mx,my){
+  var tp=document.getElementById('mTip'),found=false;
+  if(layers.V){
+    for(var i=0;i<VH.length;i++){
+      var v=VH[i];var c=px(v.lat,v.lng);
+      if(Math.sqrt((mx-c[0])*(mx-c[0])+(my-c[1])*(my-c[1]))<14){
+        var col=v.st==='crit'?'#ff3333':v.type==='vessel'?'#ffaa00':'#00d4ff';
+        tp.innerHTML='<div class="mtit">'+v.name+'</div>'+
+          '<div class="mrow"><span>ID</span><span>'+v.id+'</span></div>'+
+          '<div class="mrow"><span>Speed</span><span>'+(v.type==='vessel'?v.spd+'kn':Math.round(v.spd)+' km/h')+'</span></div>'+
+          '<div class="mrow"><span>Cargo</span><span>'+v.cargo+'</span></div>'+
+          '<div class="mrow"><span>Status</span><span style="color:'+col+'">'+v.st.toUpperCase()+'</span></div>'+
+          '<div class="mrow"><span>GPS</span><span>'+v.lat.toFixed(3)+'N '+Math.abs(v.lng).toFixed(3)+'W</span></div>';
+        tp.style.display='block';
+        var tx=mx+16,ty=my-10;
+        if(tx+160>mapW)tx=mx-170;
+        if(ty<0)ty=10;
+        tp.style.left=tx+'px';tp.style.top=ty+'px';
+        found=true;break;
+      }
+    }
+  }
+  if(!found)tp.style.display='none';
+}
+function tgL(k,b){layers[k]=!layers[k];b.classList.toggle('on',layers[k])}
+function togLeg(){document.getElementById('mapLeg').classList.toggle('show')}
+
+// ── Charts ───────────────────────────────────────────────────────
+function initCharts(){
+  for(var i=0;i<24;i++)fD.push(88+Math.random()*12);
+  for(var i=0;i<30;i++)pD.push(45+Math.random()*8);
+  dChart('cF',fD,'#00ff88',80,100);dChart('cP',pD,'#00d4ff',40,60);
+}
+function dChart(id,data,col,mn,mx){
+  var c=document.getElementById(id);if(!c)return;
+  var pw=c.parentElement.clientWidth-16,ph=68;
+  c.width=pw;c.height=ph;
+  var ct=c.getContext('2d');
+  if(pw<=0)return;
+  var dx=pw/(data.length-1);
+  function ys(v){return ph-((v-mn)/(mx-mn))*ph*0.85-ph*0.05}
+  var g=ct.createLinearGradient(0,0,0,ph);
+  g.addColorStop(0,col+'40');g.addColorStop(1,col+'00');
+  ct.beginPath();ct.moveTo(0,ys(data[0]));
+  data.forEach(function(v,i){ct.lineTo(i*dx,ys(v))});
+  ct.lineTo((data.length-1)*dx,ph);ct.lineTo(0,ph);ct.closePath();
+  ct.fillStyle=g;ct.fill();
+  ct.beginPath();ct.moveTo(0,ys(data[0]));
+  data.forEach(function(v,i){ct.lineTo(i*dx,ys(v))});
+  ct.strokeStyle=col;ct.lineWidth=1.5;ct.stroke();
+}
+
+// ── Render ───────────────────────────────────────────────────────
+function renderIncs(){
+  document.getElementById('incList').innerHTML=INCS.map(function(i){
+    var col=i.sev==='crit'?'#ff3333':i.sev==='warn'?'#ffaa00':'#00d4ff';
+    var bc2=i.st==='active'?'ba':i.st==='inv'?'bv':'br2';
+    var blt=i.st==='active'?'ACTIVE':i.st==='inv'?'INVESTIGATING':'RESOLVED';
+    return '<div class="inc-item">'+
+      '<div class="inc-sev" style="background:'+col+'"></div>'+
+      '<div class="inc-body"><div class="inc-title">'+i.ic+' '+i.title+'</div>'+
+      '<div class="inc-loc">'+i.loc+'</div>'+
+      '<span class="inc-badge '+bc2+'">'+blt+'</span></div>'+
+      '<div class="inc-time">'+i.time+'</div></div>';
+  }).join('');
+  var op=INCS.filter(function(x){return x.st!=='res'}).length;
+  document.getElementById('inc-badge').textContent=op+' OPEN';
+  document.getElementById('kvAl').textContent=op;
+  var navBadge=document.getElementById('sec-badge-nav');
+  navBadge.textContent=op;navBadge.style.display=op>0?'flex':'none';
+}
+function renderAssets(){
+  var ord={crit:0,warn:1,ok:2};
+  var list=VH.filter(function(v){return assetFilter==='all'||v.type===assetFilter});
+  list=list.slice().sort(function(a,b){return ord[a.st]-ord[b.st]});
+  document.getElementById('aList').innerHTML=list.map(function(v){
+    var dc=v.st==='ok'?'g':v.st==='warn'?'a':'r';
+    var sc2=v.st==='ok'?'ok':v.st==='warn'?'wn':'ct';
+    return '<div class="asset-item">'+
+      '<div class="adot '+dc+'"></div>'+
+      '<div class="a-info"><div class="a-name">'+v.name+'</div>'+
+      '<div class="a-meta">'+v.id+' · '+(v.type==='vessel'?v.spd.toFixed(1)+'kn':Math.round(v.spd)+' km/h')+' · '+v.cargo+'</div></div>'+
+      '<div class="a-st '+sc2+'">'+v.st+'</div></div>';
+  }).join('');
+  document.getElementById('kvA').textContent=VH.length;
+  document.getElementById('asset-badge').textContent=VH.length+' ACTIVE';
+}
+function filterA(type,btn){
+  assetFilter=type;
+  document.querySelectorAll('.atype-btn').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+  renderAssets();
+}
+function renderSegments(){
+  var segs=PIPES;
+  document.getElementById('segList').innerHTML=segs.map(function(p){
+    var col=p.st==='ok'?'var(--gn)':p.st==='warn'?'var(--am)':'var(--rd)';
+    var badge=p.st==='ok'?'OK':p.st==='warn'?'WARNING':'CRITICAL';
+    var bc2=p.st==='ok'?'ok':p.st==='warn'?'warn':'crit';
+    return '<div style="padding:12px 14px;border-bottom:1px solid rgba(26,58,92,.4);display:flex;align-items:center;gap:10px">'+
+      '<div style="width:3px;height:36px;background:'+col+';border-radius:2px;flex-shrink:0"></div>'+
+      '<div style="flex:1"><div style="font-size:12px;font-weight:600;margin-bottom:2px">'+p.name+'</div>'+
+      '<div style="font-size:9px;color:var(--tm);font-family:var(--fm)">'+p.id+'</div></div>'+
+      '<span class="sec-badge '+bc2+'">'+badge+'</span></div>';
+  }).join('');
+}
+
+// ── Live ────────────────────────────────────────────────────────
+function startLive(){
+  setInterval(updS,2000);setInterval(updV,3000);setInterval(updP,6000);setInterval(updC,4500);setInterval(rndA,22000);
+}
+function updS(){
+  var p=(46+Math.random()*6).toFixed(1);
+  var t=(68+Math.random()*10).toFixed(1);
+  var f=Math.floor(11800+Math.random()*1200);
+  var g=(Math.random()*.08).toFixed(2);
+  document.getElementById('sP').textContent=p;
+  document.getElementById('sT').textContent=t;
+  document.getElementById('sF').textContent=f.toLocaleString();
+  document.getElementById('sG').textContent=g;
+  document.getElementById('cvP').textContent=p+' bar';
+  var pe=document.getElementById('sP').closest('.sc');
+  if(+p<40){pe.className='sc ct';document.getElementById('sP').className='sv ct'}
+  else if(+p<44){pe.className='sc wn';document.getElementById('sP').className='sv wn'}
+  else{pe.className='sc ok';document.getElementById('sP').className='sv ok'}
+  var te=document.getElementById('sT').closest('.sc');
+  if(+t>78){te.className='sc ct';document.getElementById('sT').className='sv ct'}
+  else if(+t>72){te.className='sc wn';document.getElementById('sT').className='sv wn'}
+  else{te.className='sc ok';document.getElementById('sT').className='sv ok'}
+  document.getElementById('kvR').textContent=(f/1000).toFixed(1)+'k';
+}
+function updV(){
+  VH.forEach(function(v){
+    v.lat+=v.dl+(Math.random()-.5)*.0003;
+    v.lng+=v.dg+(Math.random()-.5)*.0003;
+    v.spd=Math.max(0,v.spd+(Math.random()-.5)*3);
+  });
+  renderAssets();
+}
+function updP(){
+  var o=(87+Math.random()*4).toFixed(2);
+  document.getElementById('bO').textContent=o;
+  document.getElementById('bB').textContent=(parseFloat(o)+1.4+Math.random()*.4).toFixed(2);
+  var ic=['☀','⛅','🌤','🌦'];
+  var temps=[28+Math.round(Math.random()*3),26+Math.round(Math.random()*3),29+Math.round(Math.random()*3)];
+  document.getElementById('wA').textContent=temps[0]+'°C '+ic[Math.floor(Math.random()*4)];
+  document.getElementById('wT').textContent=temps[1]+'°C '+ic[Math.floor(Math.random()*4)];
+  document.getElementById('wE').textContent=temps[2]+'°C '+ic[Math.floor(Math.random()*4)];
+}
+function updC(){
+  var fv=88+Math.random()*12;
+  fD.shift();fD.push(fv);
+  pD.shift();pD.push(45+Math.random()*8);
+  dChart('cF',fD,'#00ff88',80,100);dChart('cP',pD,'#00d4ff',40,60);
+  document.getElementById('cvF').textContent=fv.toFixed(1)+'%';
+  document.getElementById('kvF').textContent=fv.toFixed(1)+'%';
+}
+var RALS=[
+  {k:'in',ic:'📡',t:'AIS Update',m:'MV Jubilee Star — position confirmed, course 047°'},
+  {k:'wn',ic:'🌧',t:'Weather Advisory',m:'Offshore wave height 2.8m — advisory issued'},
+  {k:'in',ic:'✅',t:'Geofence Cleared',m:'TK-001 entered Tema Port Zone — confirmed'},
+  {k:'in',ic:'🔋',t:'Sensors Healthy',m:'All 142 IoT sensors responding normally'},
+  {k:'wn',ic:'⚡',t:'Pressure Spike',m:'P-003 seg 4A: brief +8% spike — subsiding'},
+  {k:'cr',ic:'🚨',t:'Intrusion Alert',m:'Motion detected near pipeline KP 18.4'},
+];
+function rndA(){var a=RALS[Math.floor(Math.random()*RALS.length)];notif(a.k,a.ic,a.t,a.m)}
+
+// ── Notifications ────────────────────────────────────────────────
+function notif(k,ic,title,msg){
+  var box=document.getElementById('nb');
+  var el=document.createElement('div');
+  el.className='nf '+k;
+  var n=new Date();
+  var hh=('0'+n.getUTCHours()).slice(-2),mm=('0'+n.getUTCMinutes()).slice(-2),ss=('0'+n.getUTCSeconds()).slice(-2);
+  el.innerHTML='<div class="nic2">'+ic+'</div>'+
+    '<div><div class="ntit">'+title+'</div><div class="nm">'+msg+'</div>'+
+    '<div style="font-size:8px;color:var(--tm);font-family:var(--fm);margin-top:3px">'+hh+':'+mm+':'+ss+' UTC</div></div>'+
+    '<div class="ncl" onclick="this.closest(\'.nf\').remove()">✕</div>';
+  box.appendChild(el);
+  if(box.children.length>3)box.removeChild(box.firstChild);
+  bellN++;document.getElementById('bc').textContent=bellN>9?'9+':bellN;
+  setTimeout(function(){if(el.parentNode){el.style.opacity='0';el.style.transition='opacity .4s';setTimeout(function(){el.remove()},400)}},6000);
+}
+function clearB(){bellN=0;document.getElementById('bc').textContent='0';notif('in','🔔','Cleared','All alerts acknowledged')}
+
+// ── Report ────────────────────────────────────────────────────────
+function openRep(){document.getElementById('rm').classList.add('open')}
+function closeRep(){document.getElementById('rm').classList.remove('open')}
+function sRT(b){document.querySelectorAll('.rtb').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel')}
+function subRep(){
+  closeRep();
+  var sel=document.querySelector('.rtb.sel');
+  var type=sel?sel.textContent.trim():'Incident';
+  var nc={id:'INC-0'+Math.floor(Math.random()*900+100),sev:'crit',
+    title:'Field Report: '+type,
+    loc:'GPS '+(5+Math.random()).toFixed(4)+'N '+(1+Math.random()).toFixed(4)+'W',
+    time:'Just now',st:'active',ic:'🚨'};
+  INCS.unshift(nc);renderIncs();
+  notif('cr','🚨','Incident Filed',nc.id+' — Response team alerted');
+  document.getElementById('rD').value='';
+}
+</script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
